@@ -68,7 +68,7 @@ public class SimpleServerUtils implements ModInitializer {
         ServerMessageDecoratorEvent.STYLING_PHASE,
         (sender, message) -> {
           if (sender != null && !message.getString().isEmpty()) {
-            if (!sender.checkPermission(Identifier.parse("ssu.text_decoration"), PermissionLevel.MODERATORS)) {
+            if (!sender.checkPermission(Identifier.parse("ssu.misc.text_decoration"), PermissionLevel.MODERATORS)) {
               return Component.literal(message.getString());
             }
 
