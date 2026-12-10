@@ -13,6 +13,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 
 public class ThorCommand {
+  /*
   public static int command(CommandContext<CommandSourceStack> context) {
     try {
       Entity target = EntityArgument.getEntity(context, "target");
@@ -44,4 +45,5 @@ public class ThorCommand {
       return 0;
     }
   }
+  */
 }

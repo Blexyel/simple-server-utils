@@ -13,13 +13,15 @@ import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.fabricmc.fabric.api.message.v1.ServerMessageDecoratorEvent;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.clock.ServerClockManager;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -30,7 +32,6 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import wtf.blexyel.ssu.commands.ModListCommand;
-import wtf.blexyel.ssu.commands.ThorCommand;
 import wtf.blexyel.ssu.commands.TpsCommand;
 import wtf.blexyel.ssu.misc.TpsStuff;
 import wtf.blexyel.ssu.network.SSUPayload;
@@ -53,6 +54,12 @@ public class SimpleServerUtils implements ModInitializer {
           .buildAndRegister(
               Identifier.fromNamespaceAndPath(SimpleServerUtils.MOD_ID, "timesync_offset"));
 
+  public static final GameRule<Boolean> TEXT_DECORATION =
+      GameRuleBuilder.forBoolean(true)
+          .category(GameRuleCategory.MISC)
+          .buildAndRegister(
+              Identifier.fromNamespaceAndPath(SimpleServerUtils.MOD_ID, "text_decoration"));
+
   // ### Game Rules ### //
   @Override
   public void onInitialize() {
@@ -61,12 +68,13 @@ public class SimpleServerUtils implements ModInitializer {
         ServerMessageDecoratorEvent.STYLING_PHASE,
         (sender, message) -> {
           if (sender != null && !message.getString().isEmpty()) {
-            if (!sender.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) {
-              sender.sendSystemMessage(
-                  Component.literal("You do not have permission to use Text Formatting!")
-                      .withColor(0xFF5555));
-              return Component.literal(message.getString().replaceAll("&([0-9a-fk-or])", ""));
+            if (!sender.checkPermission(Identifier.parse("ssu.text_decoration"), PermissionLevel.MODERATORS)) {
+              return Component.literal(message.getString());
             }
+
+            if (!sender.level().getGameRules().get(SimpleServerUtils.TEXT_DECORATION))
+              return Component.literal(message.copy().getString());
+
             return Component.literal(
                 message.copy().getString().replaceAll("&([0-9a-fk-or])", "§$1"));
           }
@@ -79,14 +87,13 @@ public class SimpleServerUtils implements ModInitializer {
         (dispatcher, registryAccess, environment) -> {
           dispatcher.register(
               Commands.literal("ml")
-                  .requires(
-                      source -> source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))
+                  .requires(PermissionPredicates.require(Identifier.parse("ssu.command.modlist"), PermissionLevel.MODERATORS))
                   .executes(ModListCommand::command));
           dispatcher.register(
               Commands.literal("modlist")
-                  .requires(
-                      source -> source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))
+                  .requires(PermissionPredicates.require(Identifier.parse("ssu.command.modlist"), PermissionLevel.MODERATORS))
                   .executes(ModListCommand::command));
+          /*
           dispatcher.register(
               Commands.literal("thor")
                   .then(
@@ -97,10 +104,10 @@ public class SimpleServerUtils implements ModInitializer {
                                   source
                                       .permissions()
                                       .hasPermission(Permissions.COMMANDS_MODERATOR))));
+          */
           dispatcher.register(
               Commands.literal("tps")
-                  .requires(
-                      source -> source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))
+                  .requires(PermissionPredicates.require(Identifier.parse("ssu.command.tps"), PermissionLevel.MODERATORS))
                   .executes(TpsCommand::command));
         });
     // ### Command Registration ### //
@@ -125,7 +132,7 @@ public class SimpleServerUtils implements ModInitializer {
             int totalSeconds =
                 ((now.getHour() * 60) + now.getMinute()) * 60 + now.getSecond();
             int ticks = (((totalSeconds * 24000) / 86400) + 18000) % 24000;
-            long time = clockmanager.getTotalTicks(clock.get());
+            long time = clockmanager.getInstance(clock.get()).totalTicks();
             long dayCounter = (long) (Math.floor((double) time / 24000)) * 24000;
             clockmanager.setTotalTicks(clock.get(), dayCounter + ticks);
           }
