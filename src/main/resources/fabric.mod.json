@@ -3,7 +3,7 @@
   "id": "ssu",
   "version": "${version}",
   "name": "simple-server-utils",
-  "description": "",
+  "description": "lts version",
   "authors": [
     "Blexyel"
   ],
