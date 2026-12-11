@@ -1,11 +1,15 @@
 package wtf.blexyel.ssu;
 
+import static wtf.blexyel.ssu.misc.TpsStuff.startPullHistoricalTPS;
+
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.fabricmc.fabric.api.message.v1.ServerMessageDecoratorEvent;
@@ -30,6 +34,7 @@ import org.slf4j.LoggerFactory;
 import wtf.blexyel.ssu.commands.ModListCommand;
 import wtf.blexyel.ssu.commands.TpsCommand;
 import wtf.blexyel.ssu.misc.TpsStuff;
+import wtf.blexyel.ssu.network.HistoricalTpsPayload;
 import wtf.blexyel.ssu.network.SSUPayload;
 import wtf.blexyel.ssu.network.TpsPayload;
 
@@ -143,13 +148,18 @@ public class SimpleServerUtils implements ModInitializer {
     // ### Time Syncing ### //
     // ### Networking ### //
     PayloadTypeRegistry.clientboundPlay().register(TpsPayload.TYPE, TpsPayload.CODEC);
+    PayloadTypeRegistry.clientboundPlay().register(HistoricalTpsPayload.TYPE, HistoricalTpsPayload.CODEC);
     PayloadTypeRegistry.clientboundPlay().register(SSUPayload.TYPE, SSUPayload.CODEC);
+
+    ServerLifecycleEvents.SERVER_STARTED.register(TpsStuff::startPullHistoricalTPS);
     ServerTickEvents.END_SERVER_TICK.register(
         server -> {
           TpsPayload payload = new TpsPayload(TpsStuff.TPS(server));
+          HistoricalTpsPayload historicalTpsPayload = new HistoricalTpsPayload(TpsStuff.HistoricalTPS(server));
 
           for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerPlayNetworking.send(player, payload);
+            ServerPlayNetworking.send(player, historicalTpsPayload);
           }
         });
     ServerPlayerEvents.JOIN.register(
