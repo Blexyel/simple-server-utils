@@ -13,3 +13,13 @@ current features:
 ***text_decoration - if true, players with permission "ssu.misc.text_formatting" or at least moderator permission will be able to use &<colorcode> to style their messages
 
 Note: timesync_offset does NOT adjust for daylight savings time!
+
+
+
+For developers:
+
+Packets:
+
+SSUPayload type: boolean
+TpsPayload type: double
+HistoricalTpsPayload type and layout: List<Float> [now, five_sec, fifteen_sec, thirty_sec, one_min, five_min]
