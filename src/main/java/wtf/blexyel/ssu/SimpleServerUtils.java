@@ -3,6 +3,7 @@ package wtf.blexyel.ssu;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -12,7 +13,6 @@ import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.fabricmc.fabric.api.message.v1.ServerMessageDecoratorEvent;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -66,8 +66,8 @@ public class SimpleServerUtils implements ModInitializer {
         ServerMessageDecoratorEvent.STYLING_PHASE,
         (sender, message) -> {
           if (sender != null && !message.getString().isEmpty()) {
-            if (!sender.checkPermission(
-                Identifier.parse("ssu.misc.text_decoration"), PermissionLevel.MODERATORS)) {
+            if (!Permissions.check(
+                sender, "ssu.misc.text_decoration", PermissionLevel.MODERATORS)) {
               return Component.literal(message.getString());
             }
 
@@ -86,15 +86,11 @@ public class SimpleServerUtils implements ModInitializer {
         (dispatcher, registryAccess, environment) -> {
           dispatcher.register(
               Commands.literal("ml")
-                  .requires(
-                      PermissionPredicates.require(
-                          Identifier.parse("ssu.command.modlist"), PermissionLevel.MODERATORS))
+                  .requires(Permissions.require("ssu.command.modlist", PermissionLevel.MODERATORS))
                   .executes(ModListCommand::command));
           dispatcher.register(
               Commands.literal("modlist")
-                  .requires(
-                      PermissionPredicates.require(
-                          Identifier.parse("ssu.command.modlist"), PermissionLevel.MODERATORS))
+                  .requires(Permissions.require("ssu.command.modlist", PermissionLevel.MODERATORS))
                   .executes(ModListCommand::command));
           /*
           dispatcher.register(
@@ -110,9 +106,7 @@ public class SimpleServerUtils implements ModInitializer {
           */
           dispatcher.register(
               Commands.literal("tps")
-                  .requires(
-                      PermissionPredicates.require(
-                          Identifier.parse("ssu.command.tps"), PermissionLevel.MODERATORS))
+                  .requires(Permissions.require("ssu.command.modlist", PermissionLevel.MODERATORS))
                   .executes(TpsCommand::command));
         });
     // ### Command Registration ### //
@@ -137,7 +131,7 @@ public class SimpleServerUtils implements ModInitializer {
             OffsetDateTime now = OffsetDateTime.now(zonedOffset);
             int totalSeconds = ((now.getHour() * 60) + now.getMinute()) * 60 + now.getSecond();
             int ticks = (((totalSeconds * 24000) / 86400) + 18000) % 24000;
-            long time = clockmanager.getInstance(clock.get()).totalTicks();
+            long time = clockmanager.getTotalTicks(clock.get());
             long dayCounter = (long) (Math.floor((double) time / 24000)) * 24000;
             clockmanager.setTotalTicks(clock.get(), dayCounter + ticks);
           }
