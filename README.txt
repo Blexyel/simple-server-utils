@@ -1,4 +1,7 @@
-simple server utils
+simple server utils (lts)
+
+This is the LTS (Long term support) version of simple server utils.
+This version will not receive any new features, only bugfixes.
 
 current features:
 - /modlist (/ml) command - lists mods on the server
