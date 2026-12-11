@@ -1,6 +1,6 @@
 simple server utils (lts)
 
-This is the LTS (Long term support) version of simple server utils.
+This is the LTS (Long term support) version of simple server utils for minecraft 26.3.
 This version will not receive any new features, only bugfixes.
 
 current features:

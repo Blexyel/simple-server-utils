@@ -131,7 +131,7 @@ public class SimpleServerUtils implements ModInitializer {
             OffsetDateTime now = OffsetDateTime.now(zonedOffset);
             int totalSeconds = ((now.getHour() * 60) + now.getMinute()) * 60 + now.getSecond();
             int ticks = (((totalSeconds * 24000) / 86400) + 18000) % 24000;
-            long time = clockmanager.getTotalTicks(clock.get());
+            long time = clockmanager.getInstance(clock.get()).totalTicks();
             long dayCounter = (long) (Math.floor((double) time / 24000)) * 24000;
             clockmanager.setTotalTicks(clock.get(), dayCounter + ticks);
           }
