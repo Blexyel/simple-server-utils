@@ -1,10 +1,7 @@
 package wtf.blexyel.ssu;
 
-import static wtf.blexyel.ssu.misc.TpsStuff.startPullHistoricalTPS;
-
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -148,14 +145,16 @@ public class SimpleServerUtils implements ModInitializer {
     // ### Time Syncing ### //
     // ### Networking ### //
     PayloadTypeRegistry.clientboundPlay().register(TpsPayload.TYPE, TpsPayload.CODEC);
-    PayloadTypeRegistry.clientboundPlay().register(HistoricalTpsPayload.TYPE, HistoricalTpsPayload.CODEC);
+    PayloadTypeRegistry.clientboundPlay()
+        .register(HistoricalTpsPayload.TYPE, HistoricalTpsPayload.CODEC);
     PayloadTypeRegistry.clientboundPlay().register(SSUPayload.TYPE, SSUPayload.CODEC);
 
     ServerLifecycleEvents.SERVER_STARTED.register(TpsStuff::startPullHistoricalTPS);
     ServerTickEvents.END_SERVER_TICK.register(
         server -> {
           TpsPayload payload = new TpsPayload(TpsStuff.TPS(server));
-          HistoricalTpsPayload historicalTpsPayload = new HistoricalTpsPayload(TpsStuff.HistoricalTPS(server));
+          HistoricalTpsPayload historicalTpsPayload =
+              new HistoricalTpsPayload(TpsStuff.HistoricalTPS(server));
 
           for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerPlayNetworking.send(player, payload);
